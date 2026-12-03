@@ -1,0 +1,1149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+    <title>Graveyard - Scan Report</title>
+    <style>
+        :root {
+            --bg: #0a0a0a;
+            --fg: #e0e0e0;
+            --accent: #4a9eff;
+            --fresh: #2ecc71;
+            --aging: #f39c12;
+            --decaying: #e74c3c;
+            --dead: #9b59b6;
+        }
+
+        @media (prefers-color-scheme: light) {
+            :root {
+                --bg: #ffffff;
+                --fg: #333333;
+                --accent: #0066cc;
+                --fresh: #27ae60;
+                --aging: #d68910;
+                --decaying: #c0392b;
+                --dead: #8e44ad;
+            }
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            background-color: var(--bg);
+            color: var(--fg);
+            margin: 0;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        @media (prefers-reduced-motion) {
+            html {
+                scroll-behavior: auto;
+            }
+            * {
+                animation: none !important;
+                transition: none !important;
+            }
+        }
+
+        header {
+            max-width: 1200px;
+            margin: 0 auto 40px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid var(--accent);
+        }
+
+        h1 {
+            margin: 0 0 10px 0;
+            font-size: 2.5rem;
+            letter-spacing: -1px;
+        }
+
+        .subtitle {
+            color: var(--fg);
+            opacity: 0.8;
+            font-size: 0.95rem;
+        }
+
+        .meta {
+            margin-top: 20px;
+            font-size: 0.9rem;
+            opacity: 0.7;
+        }
+
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .summary-card {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid var(--accent);
+        }
+
+        .summary-card.fresh {
+            border-left-color: var(--fresh);
+        }
+
+        .summary-card.aging {
+            border-left-color: var(--aging);
+        }
+
+        .summary-card.decaying {
+            border-left-color: var(--decaying);
+        }
+
+        .summary-card.dead {
+            border-left-color: var(--dead);
+        }
+
+        .summary-label {
+            display: block;
+            font-size: 0.85rem;
+            opacity: 0.7;
+            margin-bottom: 5px;
+        }
+
+        .summary-count {
+            font-size: 1.8rem;
+            font-weight: bold;
+        }
+
+        main {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .findings-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .tombstone {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 20px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        @media (prefers-reduced-motion) {
+            .tombstone {
+                transition: none;
+            }
+        }
+
+        .tombstone:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+        }
+
+        .tombstone.fresh {
+            border-left: 4px solid var(--fresh);
+        }
+
+        .tombstone.aging {
+            border-left: 4px solid var(--aging);
+        }
+
+        .tombstone.decaying {
+            border-left: 4px solid var(--decaying);
+        }
+
+        .tombstone.dead {
+            border-left: 4px solid var(--dead);
+        }
+
+        .tombstone-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            gap: 10px;
+        }
+
+        .severity-icon {
+            font-size: 1.5rem;
+            line-height: 1;
+        }
+
+        .severity-label {
+            font-weight: 600;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .tombstone.fresh .severity-icon::after {
+            content: "🌱";
+        }
+
+        .tombstone.aging .severity-icon::after {
+            content: "🍂";
+        }
+
+        .tombstone.decaying .severity-icon::after {
+            content: "💀";
+        }
+
+        .tombstone.dead .severity-icon::after {
+            content: "☠️";
+        }
+
+        .subject {
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 8px 12px;
+            border-radius: 4px;
+            margin-bottom: 12px;
+            word-break: break-all;
+            opacity: 0.9;
+        }
+
+        .title {
+            font-weight: 600;
+            font-size: 1.1rem;
+            margin-bottom: 8px;
+        }
+
+        .detail {
+            font-size: 0.95rem;
+            opacity: 0.85;
+            margin-bottom: 12px;
+            line-height: 1.5;
+        }
+
+        .score-container {
+            margin-bottom: 15px;
+        }
+
+        .score-bar {
+            background: rgba(0, 0, 0, 0.3);
+            height: 8px;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 6px;
+        }
+
+        .score-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--fresh), var(--aging), var(--decaying), var(--dead));
+            transition: width 0.3s ease;
+        }
+
+        @media (prefers-reduced-motion) {
+            .score-fill {
+                transition: none;
+            }
+        }
+
+        .score-label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .score-value {
+            font-weight: bold;
+        }
+
+        .evidence {
+            margin-top: 12px;
+            font-size: 0.85rem;
+        }
+
+        .evidence-label {
+            opacity: 0.7;
+            margin-bottom: 6px;
+        }
+
+        .evidence-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 8px 12px;
+            border-radius: 4px;
+        }
+
+        .evidence-list li {
+            padding: 3px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 0.8rem;
+            word-break: break-word;
+        }
+
+        details {
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        summary {
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.9rem;
+            user-select: none;
+            opacity: 0.8;
+        }
+
+        summary:hover {
+            opacity: 1;
+        }
+
+        .proposal-text {
+            margin-top: 10px;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 4px;
+            font-size: 0.85rem;
+            line-height: 1.5;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .no-findings {
+            text-align: center;
+            padding: 40px 20px;
+            opacity: 0.6;
+            font-size: 1.1rem;
+        }
+
+        footer {
+            max-width: 1200px;
+            margin: 60px auto 0;
+            padding-top: 30px;
+            border-top: 2px solid rgba(255, 255, 255, 0.1);
+            font-size: 0.85rem;
+            opacity: 0.7;
+        }
+
+        .footer-section {
+            margin-bottom: 15px;
+        }
+
+        .footer-label {
+            font-weight: 600;
+            opacity: 0.9;
+        }
+
+        .errors {
+            background: rgba(231, 76, 60, 0.1);
+            border-left: 4px solid var(--decaying);
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+        }
+
+        .errors-title {
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .error-item {
+            font-size: 0.9rem;
+            margin-bottom: 6px;
+            font-family: 'Courier New', monospace;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>⚰️ Graveyard</h1>
+        <p class="subtitle">Rot detection report</p>
+        <div class="meta">
+            <div>Generated: 2026-12-01T00:00:00+00:00</div>
+            <div>Tool: Rotkit v0.1.0</div>
+        </div>
+
+        <div class="summary">
+            <div class="summary-card fresh">
+                <span class="summary-label">Fresh</span>
+                <div class="summary-count">10</div>
+            </div>
+            <div class="summary-card aging">
+                <span class="summary-label">Aging</span>
+                <div class="summary-count">8</div>
+            </div>
+            <div class="summary-card decaying">
+                <span class="summary-label">Decaying</span>
+                <div class="summary-count">0</div>
+            </div>
+            <div class="summary-card dead">
+                <span class="summary-label">Dead</span>
+                <div class="summary-count">0</div>
+            </div>
+        </div>
+    </header>
+
+    <main>
+
+        <div class="findings-grid">
+            <div class="tombstone aging">
+                <div class="tombstone-header">
+                    <div class="severity-icon"></div>
+                    <div class="severity-label">aging</div>
+                </div>
+
+                <div class="subject">app.py:28</div>
+                <div class="title"># HACK: temporary workaround for the upstream bug in pycrypto</div>
+                <div class="detail"># HACK: temporary workaround for the upstream bug in pycrypto</div>
+
+                <div class="score-container">
+                    <div class="score-bar">
+                        <div class="score-fill" style="width: 28%"></div>
+                    </div>
+                    <div class="score-label">
+                        <span>Rot Score</span>
+                        <span class="score-value">28/100</span>
+                    </div>
+                </div>
+
+                <div class="evidence">
+                    <div class="evidence-label">Evidence:</div>
+                    <ul class="evidence-list">
+                        <li><strong>tag:</strong> HACK</li>
+                        <li><strong>age_days:</strong> 60</li>
+                        <li><strong>age_source:</strong> git</li>
+                        <li><strong>has_ticket:</strong> False</li>
+                    </ul>
+                </div>
+
+                <details>
+                    <summary>📋 Proposal</summary>
+                    <div class="proposal-text">**Comment:** `# HACK: temporary workaround for the upstream bug in pycrypto`
+
+**Age:** 60 days (source: git)
+**Tag:** HACK
+**Rot score:** 28/100
+
+Resolve, link a ticket, or remove this comment.</div>
+                </details>
+            </div>
+            <div class="tombstone aging">
+                <div class="tombstone-header">
+                    <div class="severity-icon"></div>
+                    <div class="severity-label">aging</div>
+                </div>
+
+                <div class="subject">app.py:21</div>
+                <div class="title"># FIXME: connection is never closed, will leak resources</div>
+                <div class="detail"># FIXME: connection is never closed, will leak resources</div>
+
+                <div class="score-container">
+                    <div class="score-bar">
+                        <div class="score-fill" style="width: 28%"></div>
+                    </div>
+                    <div class="score-label">
+                        <span>Rot Score</span>
+                        <span class="score-value">28/100</span>
+                    </div>
+                </div>
+
+                <div class="evidence">
+                    <div class="evidence-label">Evidence:</div>
+                    <ul class="evidence-list">
+                        <li><strong>tag:</strong> FIXME</li>
+                        <li><strong>age_days:</strong> 60</li>
+                        <li><strong>age_source:</strong> git</li>
+                        <li><strong>has_ticket:</strong> False</li>
+                    </ul>
+                </div>
+
+                <details>
+                    <summary>📋 Proposal</summary>
+                    <div class="proposal-text">**Comment:** `# FIXME: connection is never closed, will leak resources`
+
+**Age:** 60 days (source: git)
+**Tag:** FIXME
+**Rot score:** 28/100
+
+Resolve, link a ticket, or remove this comment.</div>
+                </details>
+            </div>
+            <div class="tombstone aging">
+                <div class="tombstone-header">
+                    <div class="severity-icon"></div>
+                    <div class="severity-label">aging</div>
+                </div>
+
+                <div class="subject">pyproject.toml:15</div>
+                <div class="title"># FIXME: pin requests-toolbelt once upstream fixes the wheel (2026-11-30)</div>
+                <div class="detail"># FIXME: pin requests-toolbelt once upstream fixes the wheel (2026-11-30)</div>
+
+                <div class="score-container">
+                    <div class="score-bar">
+                        <div class="score-fill" style="width: 28%"></div>
+                    </div>
+                    <div class="score-label">
+                        <span>Rot Score</span>
+                        <span class="score-value">28/100</span>
+                    </div>
+                </div>
+
+                <div class="evidence">
+                    <div class="evidence-label">Evidence:</div>
+                    <ul class="evidence-list">
+                        <li><strong>tag:</strong> FIXME</li>
+                        <li><strong>age_days:</strong> 60</li>
+                        <li><strong>age_source:</strong> git</li>
+                        <li><strong>has_ticket:</strong> False</li>
+                    </ul>
+                </div>
+
+                <details>
+                    <summary>📋 Proposal</summary>
+                    <div class="proposal-text">**Comment:** `# FIXME: pin requests-toolbelt once upstream fixes the wheel (2026-11-30)`
+
+**Age:** 60 days (source: git)
+**Tag:** FIXME
+**Rot score:** 28/100
+
+Resolve, link a ticket, or remove this comment.</div>
+                </details>
+            </div>
+            <div class="tombstone aging">
+                <div class="tombstone-header">
+                    <div class="severity-icon"></div>
+                    <div class="severity-label">aging</div>
+                </div>
+
+                <div class="subject">app.py:38</div>
+                <div class="title"># FIXME: pycrypto has known CVEs, migrate to pycryptodome</div>
+                <div class="detail"># FIXME: pycrypto has known CVEs, migrate to pycryptodome</div>
+
+                <div class="score-container">
+                    <div class="score-bar">
+                        <div class="score-fill" style="width: 28%"></div>
+                    </div>
+                    <div class="score-label">
+                        <span>Rot Score</span>
+                        <span class="score-value">28/100</span>
+                    </div>
+                </div>
+
+                <div class="evidence">
+                    <div class="evidence-label">Evidence:</div>
+                    <ul class="evidence-list">
+                        <li><strong>tag:</strong> FIXME</li>
+                        <li><strong>age_days:</strong> 60</li>
+                        <li><strong>age_source:</strong> git</li>
+                        <li><strong>has_ticket:</strong> False</li>
+                    </ul>
+                </div>
+
+                <details>
+                    <summary>📋 Proposal</summary>
+                    <div class="proposal-text">**Comment:** `# FIXME: pycrypto has known CVEs, migrate to pycryptodome`
+
+**Age:** 60 days (source: git)
+**Tag:** FIXME
+**Rot score:** 28/100
+
+Resolve, link a ticket, or remove this comment.</div>
+                </details>
+            </div>
+            <div class="tombstone aging">
+                <div class="tombstone-header">
+                    <div class="severity-icon"></div>
+                    <div class="severity-label">aging</div>
+                </div>
+
+                <div class="subject">app.py:7</div>
+                <div class="title"># FIXME: this global state is a problem in multi-threaded use</div>
+                <div class="detail"># FIXME: this global state is a problem in multi-threaded use</div>
+
+                <div class="score-container">
+                    <div class="score-bar">
+                        <div class="score-fill" style="width: 28%"></div>
+                    </div>
+                    <div class="score-label">
+                        <span>Rot Score</span>
+                        <span class="score-value">28/100</span>
+                    </div>
+                </div>
+
+                <div class="evidence">
+                    <div class="evidence-label">Evidence:</div>
+                    <ul class="evidence-list">
+                        <li><strong>tag:</strong> FIXME</li>
+                        <li><strong>age_days:</strong> 60</li>
+                        <li><strong>age_source:</strong> git</li>
+                        <li><strong>has_ticket:</strong> False</li>
+                    </ul>
+                </div>
+
+                <details>
+                    <summary>📋 Proposal</summary>
+                    <div class="proposal-text">**Comment:** `# FIXME: this global state is a problem in multi-threaded use`
+
+**Age:** 60 days (source: git)
+**Tag:** FIXME
+**Rot score:** 28/100
+
+Resolve, link a ticket, or remove this comment.</div>
+                </details>
+            </div>
+            <div class="tombstone aging">
+                <div class="tombstone-header">
+                    <div class="severity-icon"></div>
+                    <div class="severity-label">aging</div>
+                </div>
+
+                <div class="subject">requirements.txt:5</div>
+                <div class="title"># FIXME: mock is obsolete, migrate to unittest.mock (2026-10-15)</div>
+                <div class="detail"># FIXME: mock is obsolete, migrate to unittest.mock (2026-10-15)</div>
+
+                <div class="score-container">
+                    <div class="score-bar">
+                        <div class="score-fill" style="width: 25%"></div>
+                    </div>
+                    <div class="score-label">
+                        <span>Rot Score</span>
+                        <span class="score-value">25/100</span>
+                    </div>
+                </div>
+
+                <div class="evidence">
+                    <div class="evidence-label">Evidence:</div>
+                    <ul class="evidence-list">
+                        <li><strong>tag:</strong> FIXME</li>
+                        <li><strong>age_days:</strong> 29</li>
+                        <li><strong>age_source:</strong> git</li>
+                        <li><strong>has_ticket:</strong> False</li>
+                    </ul>
+                </div>
+
+                <details>
+                    <summary>📋 Proposal</summary>
+                    <div class="proposal-text">**Comment:** `# FIXME: mock is obsolete, migrate to unittest.mock (2026-10-15)`
+
+**Age:** 29 days (source: git)
+**Tag:** FIXME
+**Rot score:** 25/100
+
+Resolve, link a ticket, or remove this comment.</div>
+                </details>
+            </div>
+            <div class="tombstone aging">
+                <div class="tombstone-header">
+                    <div class="severity-icon"></div>
+                    <div class="severity-label">aging</div>
+                </div>
+
+                <div class="subject">requirements.txt:18</div>
+                <div class="title"># FIXME: httpx is preferred over requests for new code (2026-12-01)</div>
+                <div class="detail"># FIXME: httpx is preferred over requests for new code (2026-12-01)</div>
+
+                <div class="score-container">
+                    <div class="score-bar">
+                        <div class="score-fill" style="width: 25%"></div>
+                    </div>
+                    <div class="score-label">
+                        <span>Rot Score</span>
+                        <span class="score-value">25/100</span>
+                    </div>
+                </div>
+
+                <div class="evidence">
+                    <div class="evidence-label">Evidence:</div>
+                    <ul class="evidence-list">
+                        <li><strong>tag:</strong> FIXME</li>
+                        <li><strong>age_days:</strong> 29</li>
+                        <li><strong>age_source:</strong> git</li>
+                        <li><strong>has_ticket:</strong> False</li>
+                    </ul>
+                </div>
+
+                <details>
+                    <summary>📋 Proposal</summary>
+                    <div class="proposal-text">**Comment:** `# FIXME: httpx is preferred over requests for new code (2026-12-01)`
+
+**Age:** 29 days (source: git)
+**Tag:** FIXME
+**Rot score:** 25/100
+
+Resolve, link a ticket, or remove this comment.</div>
+                </details>
+            </div>
+            <div class="tombstone aging">
+                <div class="tombstone-header">
+                    <div class="severity-icon"></div>
+                    <div class="severity-label">aging</div>
+                </div>
+
+                <div class="subject">requirements.txt:13</div>
+                <div class="title"># FIXME: pin exact versions for reproducibility (2026-11-25)</div>
+                <div class="detail"># FIXME: pin exact versions for reproducibility (2026-11-25)</div>
+
+                <div class="score-container">
+                    <div class="score-bar">
+                        <div class="score-fill" style="width: 25%"></div>
+                    </div>
+                    <div class="score-label">
+                        <span>Rot Score</span>
+                        <span class="score-value">25/100</span>
+                    </div>
+                </div>
+
+                <div class="evidence">
+                    <div class="evidence-label">Evidence:</div>
+                    <ul class="evidence-list">
+                        <li><strong>tag:</strong> FIXME</li>
+                        <li><strong>age_days:</strong> 29</li>
+                        <li><strong>age_source:</strong> git</li>
+                        <li><strong>has_ticket:</strong> False</li>
+                    </ul>
+                </div>
+
+                <details>
+                    <summary>📋 Proposal</summary>
+                    <div class="proposal-text">**Comment:** `# FIXME: pin exact versions for reproducibility (2026-11-25)`
+
+**Age:** 29 days (source: git)
+**Tag:** FIXME
+**Rot score:** 25/100
+
+Resolve, link a ticket, or remove this comment.</div>
+                </details>
+            </div>
+            <div class="tombstone fresh">
+                <div class="tombstone-header">
+                    <div class="severity-icon"></div>
+                    <div class="severity-label">fresh</div>
+                </div>
+
+                <div class="subject">app.py:47</div>
+                <div class="title"># XXX: main() not implemented yet</div>
+                <div class="detail"># XXX: main() not implemented yet</div>
+
+                <div class="score-container">
+                    <div class="score-bar">
+                        <div class="score-fill" style="width: 23%"></div>
+                    </div>
+                    <div class="score-label">
+                        <span>Rot Score</span>
+                        <span class="score-value">23/100</span>
+                    </div>
+                </div>
+
+                <div class="evidence">
+                    <div class="evidence-label">Evidence:</div>
+                    <ul class="evidence-list">
+                        <li><strong>tag:</strong> XXX</li>
+                        <li><strong>age_days:</strong> 60</li>
+                        <li><strong>age_source:</strong> git</li>
+                        <li><strong>has_ticket:</strong> False</li>
+                    </ul>
+                </div>
+
+                <details>
+                    <summary>📋 Proposal</summary>
+                    <div class="proposal-text">**Comment:** `# XXX: main() not implemented yet`
+
+**Age:** 60 days (source: git)
+**Tag:** XXX
+**Rot score:** 23/100
+
+Resolve, link a ticket, or remove this comment.</div>
+                </details>
+            </div>
+            <div class="tombstone fresh">
+                <div class="tombstone-header">
+                    <div class="severity-icon"></div>
+                    <div class="severity-label">fresh</div>
+                </div>
+
+                <div class="subject">pyproject.toml:24</div>
+                <div class="title"># TODO: add pre-commit hooks config (2026-10-28)</div>
+                <div class="detail"># TODO: add pre-commit hooks config (2026-10-28)</div>
+
+                <div class="score-container">
+                    <div class="score-bar">
+                        <div class="score-fill" style="width: 13%"></div>
+                    </div>
+                    <div class="score-label">
+                        <span>Rot Score</span>
+                        <span class="score-value">13/100</span>
+                    </div>
+                </div>
+
+                <div class="evidence">
+                    <div class="evidence-label">Evidence:</div>
+                    <ul class="evidence-list">
+                        <li><strong>tag:</strong> TODO</li>
+                        <li><strong>age_days:</strong> 60</li>
+                        <li><strong>age_source:</strong> git</li>
+                        <li><strong>has_ticket:</strong> False</li>
+                    </ul>
+                </div>
+
+                <details>
+                    <summary>📋 Proposal</summary>
+                    <div class="proposal-text">**Comment:** `# TODO: add pre-commit hooks config (2026-10-28)`
+
+**Age:** 60 days (source: git)
+**Tag:** TODO
+**Rot score:** 13/100
+
+Resolve, link a ticket, or remove this comment.</div>
+                </details>
+            </div>
+            <div class="tombstone fresh">
+                <div class="tombstone-header">
+                    <div class="severity-icon"></div>
+                    <div class="severity-label">fresh</div>
+                </div>
+
+                <div class="subject">app.py:40</div>
+                <div class="title"># TODO: load key from environment instead of hardcoding</div>
+                <div class="detail"># TODO: load key from environment instead of hardcoding</div>
+
+                <div class="score-container">
+                    <div class="score-bar">
+                        <div class="score-fill" style="width: 13%"></div>
+                    </div>
+                    <div class="score-label">
+                        <span>Rot Score</span>
+                        <span class="score-value">13/100</span>
+                    </div>
+                </div>
+
+                <div class="evidence">
+                    <div class="evidence-label">Evidence:</div>
+                    <ul class="evidence-list">
+                        <li><strong>tag:</strong> TODO</li>
+                        <li><strong>age_days:</strong> 60</li>
+                        <li><strong>age_source:</strong> git</li>
+                        <li><strong>has_ticket:</strong> False</li>
+                    </ul>
+                </div>
+
+                <details>
+                    <summary>📋 Proposal</summary>
+                    <div class="proposal-text">**Comment:** `# TODO: load key from environment instead of hardcoding`
+
+**Age:** 60 days (source: git)
+**Tag:** TODO
+**Rot score:** 13/100
+
+Resolve, link a ticket, or remove this comment.</div>
+                </details>
+            </div>
+            <div class="tombstone fresh">
+                <div class="tombstone-header">
+                    <div class="severity-icon"></div>
+                    <div class="severity-label">fresh</div>
+                </div>
+
+                <div class="subject">pyproject.toml:5</div>
+                <div class="title"># TODO: add proper classifiers and metadata before publishing (2026-11-10)</div>
+                <div class="detail"># TODO: add proper classifiers and metadata before publishing (2026-11-10)</div>
+
+                <div class="score-container">
+                    <div class="score-bar">
+                        <div class="score-fill" style="width: 13%"></div>
+                    </div>
+                    <div class="score-label">
+                        <span>Rot Score</span>
+                        <span class="score-value">13/100</span>
+                    </div>
+                </div>
+
+                <div class="evidence">
+                    <div class="evidence-label">Evidence:</div>
+                    <ul class="evidence-list">
+                        <li><strong>tag:</strong> TODO</li>
+                        <li><strong>age_days:</strong> 60</li>
+                        <li><strong>age_source:</strong> git</li>
+                        <li><strong>has_ticket:</strong> False</li>
+                    </ul>
+                </div>
+
+                <details>
+                    <summary>📋 Proposal</summary>
+                    <div class="proposal-text">**Comment:** `# TODO: add proper classifiers and metadata before publishing (2026-11-10)`
+
+**Age:** 60 days (source: git)
+**Tag:** TODO
+**Rot score:** 13/100
+
+Resolve, link a ticket, or remove this comment.</div>
+                </details>
+            </div>
+            <div class="tombstone fresh">
+                <div class="tombstone-header">
+                    <div class="severity-icon"></div>
+                    <div class="severity-label">fresh</div>
+                </div>
+
+                <div class="subject">app.py:13</div>
+                <div class="title"># TODO: validate config schema before returning</div>
+                <div class="detail"># TODO: validate config schema before returning</div>
+
+                <div class="score-container">
+                    <div class="score-bar">
+                        <div class="score-fill" style="width: 13%"></div>
+                    </div>
+                    <div class="score-label">
+                        <span>Rot Score</span>
+                        <span class="score-value">13/100</span>
+                    </div>
+                </div>
+
+                <div class="evidence">
+                    <div class="evidence-label">Evidence:</div>
+                    <ul class="evidence-list">
+                        <li><strong>tag:</strong> TODO</li>
+                        <li><strong>age_days:</strong> 60</li>
+                        <li><strong>age_source:</strong> git</li>
+                        <li><strong>has_ticket:</strong> False</li>
+                    </ul>
+                </div>
+
+                <details>
+                    <summary>📋 Proposal</summary>
+                    <div class="proposal-text">**Comment:** `# TODO: validate config schema before returning`
+
+**Age:** 60 days (source: git)
+**Tag:** TODO
+**Rot score:** 13/100
+
+Resolve, link a ticket, or remove this comment.</div>
+                </details>
+            </div>
+            <div class="tombstone fresh">
+                <div class="tombstone-header">
+                    <div class="severity-icon"></div>
+                    <div class="severity-label">fresh</div>
+                </div>
+
+                <div class="subject">app.py:3</div>
+                <div class="title"># TODO: add proper logging configuration</div>
+                <div class="detail"># TODO: add proper logging configuration</div>
+
+                <div class="score-container">
+                    <div class="score-bar">
+                        <div class="score-fill" style="width: 13%"></div>
+                    </div>
+                    <div class="score-label">
+                        <span>Rot Score</span>
+                        <span class="score-value">13/100</span>
+                    </div>
+                </div>
+
+                <div class="evidence">
+                    <div class="evidence-label">Evidence:</div>
+                    <ul class="evidence-list">
+                        <li><strong>tag:</strong> TODO</li>
+                        <li><strong>age_days:</strong> 60</li>
+                        <li><strong>age_source:</strong> git</li>
+                        <li><strong>has_ticket:</strong> False</li>
+                    </ul>
+                </div>
+
+                <details>
+                    <summary>📋 Proposal</summary>
+                    <div class="proposal-text">**Comment:** `# TODO: add proper logging configuration`
+
+**Age:** 60 days (source: git)
+**Tag:** TODO
+**Rot score:** 13/100
+
+Resolve, link a ticket, or remove this comment.</div>
+                </details>
+            </div>
+            <div class="tombstone fresh">
+                <div class="tombstone-header">
+                    <div class="severity-icon"></div>
+                    <div class="severity-label">fresh</div>
+                </div>
+
+                <div class="subject">app.py:31</div>
+                <div class="title"># TODO: add input validation here</div>
+                <div class="detail"># TODO: add input validation here</div>
+
+                <div class="score-container">
+                    <div class="score-bar">
+                        <div class="score-fill" style="width: 13%"></div>
+                    </div>
+                    <div class="score-label">
+                        <span>Rot Score</span>
+                        <span class="score-value">13/100</span>
+                    </div>
+                </div>
+
+                <div class="evidence">
+                    <div class="evidence-label">Evidence:</div>
+                    <ul class="evidence-list">
+                        <li><strong>tag:</strong> TODO</li>
+                        <li><strong>age_days:</strong> 60</li>
+                        <li><strong>age_source:</strong> git</li>
+                        <li><strong>has_ticket:</strong> False</li>
+                    </ul>
+                </div>
+
+                <details>
+                    <summary>📋 Proposal</summary>
+                    <div class="proposal-text">**Comment:** `# TODO: add input validation here`
+
+**Age:** 60 days (source: git)
+**Tag:** TODO
+**Rot score:** 13/100
+
+Resolve, link a ticket, or remove this comment.</div>
+                </details>
+            </div>
+            <div class="tombstone fresh">
+                <div class="tombstone-header">
+                    <div class="severity-icon"></div>
+                    <div class="severity-label">fresh</div>
+                </div>
+
+                <div class="subject">requirements.txt:8</div>
+                <div class="title"># TODO: upgrade Django for CVE patches (2026-11-20)</div>
+                <div class="detail"># TODO: upgrade Django for CVE patches (2026-11-20)</div>
+
+                <div class="score-container">
+                    <div class="score-bar">
+                        <div class="score-fill" style="width: 10%"></div>
+                    </div>
+                    <div class="score-label">
+                        <span>Rot Score</span>
+                        <span class="score-value">10/100</span>
+                    </div>
+                </div>
+
+                <div class="evidence">
+                    <div class="evidence-label">Evidence:</div>
+                    <ul class="evidence-list">
+                        <li><strong>tag:</strong> TODO</li>
+                        <li><strong>age_days:</strong> 29</li>
+                        <li><strong>age_source:</strong> git</li>
+                        <li><strong>has_ticket:</strong> False</li>
+                    </ul>
+                </div>
+
+                <details>
+                    <summary>📋 Proposal</summary>
+                    <div class="proposal-text">**Comment:** `# TODO: upgrade Django for CVE patches (2026-11-20)`
+
+**Age:** 29 days (source: git)
+**Tag:** TODO
+**Rot score:** 10/100
+
+Resolve, link a ticket, or remove this comment.</div>
+                </details>
+            </div>
+            <div class="tombstone fresh">
+                <div class="tombstone-header">
+                    <div class="severity-icon"></div>
+                    <div class="severity-label">fresh</div>
+                </div>
+
+                <div class="subject">requirements.txt:2</div>
+                <div class="title"># TODO: audit security issues before next release (2026-11-01)</div>
+                <div class="detail"># TODO: audit security issues before next release (2026-11-01)</div>
+
+                <div class="score-container">
+                    <div class="score-bar">
+                        <div class="score-fill" style="width: 10%"></div>
+                    </div>
+                    <div class="score-label">
+                        <span>Rot Score</span>
+                        <span class="score-value">10/100</span>
+                    </div>
+                </div>
+
+                <div class="evidence">
+                    <div class="evidence-label">Evidence:</div>
+                    <ul class="evidence-list">
+                        <li><strong>tag:</strong> TODO</li>
+                        <li><strong>age_days:</strong> 29</li>
+                        <li><strong>age_source:</strong> git</li>
+                        <li><strong>has_ticket:</strong> False</li>
+                    </ul>
+                </div>
+
+                <details>
+                    <summary>📋 Proposal</summary>
+                    <div class="proposal-text">**Comment:** `# TODO: audit security issues before next release (2026-11-01)`
+
+**Age:** 29 days (source: git)
+**Tag:** TODO
+**Rot score:** 10/100
+
+Resolve, link a ticket, or remove this comment.</div>
+                </details>
+            </div>
+            <div class="tombstone fresh">
+                <div class="tombstone-header">
+                    <div class="severity-icon"></div>
+                    <div class="severity-label">fresh</div>
+                </div>
+
+                <div class="subject">requirements.txt:16</div>
+                <div class="title"># TODO: evaluate alternatives to requests-toolbelt (2026-11-28)</div>
+                <div class="detail"># TODO: evaluate alternatives to requests-toolbelt (2026-11-28)</div>
+
+                <div class="score-container">
+                    <div class="score-bar">
+                        <div class="score-fill" style="width: 10%"></div>
+                    </div>
+                    <div class="score-label">
+                        <span>Rot Score</span>
+                        <span class="score-value">10/100</span>
+                    </div>
+                </div>
+
+                <div class="evidence">
+                    <div class="evidence-label">Evidence:</div>
+                    <ul class="evidence-list">
+                        <li><strong>tag:</strong> TODO</li>
+                        <li><strong>age_days:</strong> 29</li>
+                        <li><strong>age_source:</strong> git</li>
+                        <li><strong>has_ticket:</strong> False</li>
+                    </ul>
+                </div>
+
+                <details>
+                    <summary>📋 Proposal</summary>
+                    <div class="proposal-text">**Comment:** `# TODO: evaluate alternatives to requests-toolbelt (2026-11-28)`
+
+**Age:** 29 days (source: git)
+**Tag:** TODO
+**Rot score:** 10/100
+
+Resolve, link a ticket, or remove this comment.</div>
+                </details>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="footer-section">
+            <span class="footer-label">Score guide:</span> Fresh (0-24) · Aging (25-49) · Decaying (50-74) · Dead (75-100)
+        </div>
+        <div class="footer-section">
+            Findings are sorted by rot score (highest first). Open proposals with the ▶ arrow.
+        </div>
+    </footer>
+</body>
+</html>

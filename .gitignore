@@ -35,7 +35,6 @@ htmlcov/
 # Project-specific
 *.pyc
 reports/
-docs/demo/
 report.html
 .env
 # NOTE: .kiro is NEVER ignored - it must be committed

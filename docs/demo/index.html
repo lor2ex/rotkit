@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+    <title>Rotkit Demo Reports</title>
+    <style>
+        :root {
+            --bg: #0a0a0a;
+            --fg: #e0e0e0;
+            --accent: #4a9eff;
+            --card-bg: rgba(255, 255, 255, 0.05);
+            --card-border: rgba(74, 158, 255, 0.3);
+            --muted: rgba(224, 224, 224, 0.6);
+            --dead: #9b59b6;
+            --aging: #f39c12;
+        }
+
+        @media (prefers-color-scheme: light) {
+            :root {
+                --bg: #f8f9fa;
+                --fg: #333333;
+                --accent: #0066cc;
+                --card-bg: #ffffff;
+                --card-border: rgba(0, 102, 204, 0.3);
+                --muted: rgba(51, 51, 51, 0.6);
+                --dead: #8e44ad;
+                --aging: #d68910;
+            }
+        }
+
+        @media (prefers-reduced-motion) {
+            * { animation: none !important; transition: none !important; }
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            background-color: var(--bg);
+            color: var(--fg);
+            margin: 0;
+            padding: 40px 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        header {
+            padding-bottom: 24px;
+            border-bottom: 2px solid var(--accent);
+            margin-bottom: 40px;
+        }
+
+        h1 {
+            margin: 0 0 8px;
+            font-size: 2.2rem;
+            letter-spacing: -1px;
+        }
+
+        .subtitle {
+            color: var(--muted);
+            font-size: 0.95rem;
+        }
+
+        .target {
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+            color: var(--muted);
+        }
+
+        .target code {
+            background: rgba(255,255,255,0.08);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.85rem;
+        }
+
+        @media (prefers-color-scheme: light) {
+            .target code { background: rgba(0,0,0,0.07); }
+        }
+
+        h2 {
+            font-size: 1.3rem;
+            margin: 0 0 20px;
+            border-bottom: 1px solid var(--card-border);
+            padding-bottom: 10px;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+            gap: 24px;
+            margin-bottom: 48px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 10px;
+            padding: 24px;
+        }
+
+        .card h3 {
+            margin: 0 0 8px;
+            font-size: 1.15rem;
+        }
+
+        .card p {
+            margin: 0 0 20px;
+            font-size: 0.9rem;
+            color: var(--muted);
+        }
+
+        .links {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 8px 18px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: opacity 0.15s;
+        }
+
+        .btn:hover { opacity: 0.8; }
+
+        .btn-primary {
+            background: var(--accent);
+            color: #fff;
+        }
+
+        .btn-secondary {
+            border: 1px solid var(--card-border);
+            color: var(--fg);
+        }
+
+        .badge {
+            display: inline-block;
+            font-size: 0.75rem;
+            padding: 2px 8px;
+            border-radius: 12px;
+            margin-left: 8px;
+            vertical-align: middle;
+        }
+
+        .badge-dead   { background: var(--dead);  color: #fff; }
+        .badge-aging  { background: var(--aging); color: #fff; }
+
+        .meta-line {
+            font-size: 0.85rem;
+            color: var(--muted);
+            margin-top: 4px;
+        }
+
+        footer {
+            border-top: 1px solid var(--card-border);
+            padding-top: 20px;
+            font-size: 0.85rem;
+            color: var(--muted);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Rotkit Demo Reports</h1>
+            <p class="subtitle">Reproducible rot-detection scan of the demo fixture project.</p>
+        </header>
+
+        <p class="target">
+            Scan target: <code>examples/messy-project/</code> &nbsp;&mdash;&nbsp;
+            Reference date: <code>2026-12-01</code>
+        </p>
+
+        <h2>Detectors</h2>
+        <div class="cards">
+
+            <div class="card">
+                <h3>
+                    necropip
+                    <span class="badge badge-dead">2 dead</span>
+                    <span class="badge badge-aging">2 aging</span>
+                </h3>
+                <p>
+                    Finds abandoned, vulnerable, and outdated Python packages in
+                    <code>requirements.txt</code> and <code>pyproject.toml</code>.
+                    Checks PyPI release age, version lag, and known replacements.
+                </p>
+                <div class="links">
+                    <a class="btn btn-primary" href="necropip.html">HTML report</a>
+                    <a class="btn btn-secondary" href="necropip.json">JSON</a>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>
+                    todo-graveyard
+                    <span class="badge badge-aging">8 aging</span>
+                </h3>
+                <p>
+                    Finds stale TODO / FIXME / HACK / XXX comments in source files.
+                    Uses <code>git blame</code> to determine how long each comment
+                    has been sitting unresolved.
+                </p>
+                <div class="links">
+                    <a class="btn btn-primary" href="todo-graveyard.html">HTML report</a>
+                    <a class="btn btn-secondary" href="todo-graveyard.json">JSON</a>
+                </div>
+            </div>
+
+        </div>
+
+        <footer>
+            Generated by rotkit 0.1.0 &nbsp;&middot;&nbsp; All assets local &nbsp;&middot;&nbsp; No external requests.
+        </footer>
+    </div>
+</body>
+</html>

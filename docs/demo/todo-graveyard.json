@@ -1,0 +1,392 @@
+{
+  "schema_version": "1.0",
+  "tool_version": "0.1.0",
+  "generated_at": "2026-12-01T00:00:00+00:00",
+  "summary": {
+    "fresh": 10,
+    "aging": 8,
+    "decaying": 0,
+    "dead": 0
+  },
+  "errors": [],
+  "findings": [
+    {
+      "schema_version": "1.0",
+      "id": "0953d9c32db1",
+      "detector": "todo-graveyard",
+      "subject": "app.py:28",
+      "title": "# HACK: temporary workaround for the upstream bug in pycrypto",
+      "detail": "# HACK: temporary workaround for the upstream bug in pycrypto",
+      "rot_score": 28,
+      "severity": "aging",
+      "evidence": {
+        "tag": "HACK",
+        "age_days": 60,
+        "age_source": "git",
+        "has_ticket": false
+      },
+      "proposal": {
+        "kind": "issue",
+        "summary": "Stale HACK at app.py:28",
+        "body": "**Comment:** `# HACK: temporary workaround for the upstream bug in pycrypto`\n\n**Age:** 60 days (source: git)\n**Tag:** HACK\n**Rot score:** 28/100\n\nResolve, link a ticket, or remove this comment."
+      }
+    },
+    {
+      "schema_version": "1.0",
+      "id": "205df19d2c66",
+      "detector": "todo-graveyard",
+      "subject": "app.py:21",
+      "title": "# FIXME: connection is never closed, will leak resources",
+      "detail": "# FIXME: connection is never closed, will leak resources",
+      "rot_score": 28,
+      "severity": "aging",
+      "evidence": {
+        "tag": "FIXME",
+        "age_days": 60,
+        "age_source": "git",
+        "has_ticket": false
+      },
+      "proposal": {
+        "kind": "issue",
+        "summary": "Stale FIXME at app.py:21",
+        "body": "**Comment:** `# FIXME: connection is never closed, will leak resources`\n\n**Age:** 60 days (source: git)\n**Tag:** FIXME\n**Rot score:** 28/100\n\nResolve, link a ticket, or remove this comment."
+      }
+    },
+    {
+      "schema_version": "1.0",
+      "id": "2526d18e5e39",
+      "detector": "todo-graveyard",
+      "subject": "pyproject.toml:15",
+      "title": "# FIXME: pin requests-toolbelt once upstream fixes the wheel (2026-11-30)",
+      "detail": "# FIXME: pin requests-toolbelt once upstream fixes the wheel (2026-11-30)",
+      "rot_score": 28,
+      "severity": "aging",
+      "evidence": {
+        "tag": "FIXME",
+        "age_days": 60,
+        "age_source": "git",
+        "has_ticket": false
+      },
+      "proposal": {
+        "kind": "issue",
+        "summary": "Stale FIXME at pyproject.toml:15",
+        "body": "**Comment:** `# FIXME: pin requests-toolbelt once upstream fixes the wheel (2026-11-30)`\n\n**Age:** 60 days (source: git)\n**Tag:** FIXME\n**Rot score:** 28/100\n\nResolve, link a ticket, or remove this comment."
+      }
+    },
+    {
+      "schema_version": "1.0",
+      "id": "84510699da9d",
+      "detector": "todo-graveyard",
+      "subject": "app.py:38",
+      "title": "# FIXME: pycrypto has known CVEs, migrate to pycryptodome",
+      "detail": "# FIXME: pycrypto has known CVEs, migrate to pycryptodome",
+      "rot_score": 28,
+      "severity": "aging",
+      "evidence": {
+        "tag": "FIXME",
+        "age_days": 60,
+        "age_source": "git",
+        "has_ticket": false
+      },
+      "proposal": {
+        "kind": "issue",
+        "summary": "Stale FIXME at app.py:38",
+        "body": "**Comment:** `# FIXME: pycrypto has known CVEs, migrate to pycryptodome`\n\n**Age:** 60 days (source: git)\n**Tag:** FIXME\n**Rot score:** 28/100\n\nResolve, link a ticket, or remove this comment."
+      }
+    },
+    {
+      "schema_version": "1.0",
+      "id": "b66fa7725ee7",
+      "detector": "todo-graveyard",
+      "subject": "app.py:7",
+      "title": "# FIXME: this global state is a problem in multi-threaded use",
+      "detail": "# FIXME: this global state is a problem in multi-threaded use",
+      "rot_score": 28,
+      "severity": "aging",
+      "evidence": {
+        "tag": "FIXME",
+        "age_days": 60,
+        "age_source": "git",
+        "has_ticket": false
+      },
+      "proposal": {
+        "kind": "issue",
+        "summary": "Stale FIXME at app.py:7",
+        "body": "**Comment:** `# FIXME: this global state is a problem in multi-threaded use`\n\n**Age:** 60 days (source: git)\n**Tag:** FIXME\n**Rot score:** 28/100\n\nResolve, link a ticket, or remove this comment."
+      }
+    },
+    {
+      "schema_version": "1.0",
+      "id": "0bd844ab37a7",
+      "detector": "todo-graveyard",
+      "subject": "requirements.txt:5",
+      "title": "# FIXME: mock is obsolete, migrate to unittest.mock (2026-10-15)",
+      "detail": "# FIXME: mock is obsolete, migrate to unittest.mock (2026-10-15)",
+      "rot_score": 25,
+      "severity": "aging",
+      "evidence": {
+        "tag": "FIXME",
+        "age_days": 29,
+        "age_source": "git",
+        "has_ticket": false
+      },
+      "proposal": {
+        "kind": "issue",
+        "summary": "Stale FIXME at requirements.txt:5",
+        "body": "**Comment:** `# FIXME: mock is obsolete, migrate to unittest.mock (2026-10-15)`\n\n**Age:** 29 days (source: git)\n**Tag:** FIXME\n**Rot score:** 25/100\n\nResolve, link a ticket, or remove this comment."
+      }
+    },
+    {
+      "schema_version": "1.0",
+      "id": "3ae212dd5dfc",
+      "detector": "todo-graveyard",
+      "subject": "requirements.txt:18",
+      "title": "# FIXME: httpx is preferred over requests for new code (2026-12-01)",
+      "detail": "# FIXME: httpx is preferred over requests for new code (2026-12-01)",
+      "rot_score": 25,
+      "severity": "aging",
+      "evidence": {
+        "tag": "FIXME",
+        "age_days": 29,
+        "age_source": "git",
+        "has_ticket": false
+      },
+      "proposal": {
+        "kind": "issue",
+        "summary": "Stale FIXME at requirements.txt:18",
+        "body": "**Comment:** `# FIXME: httpx is preferred over requests for new code (2026-12-01)`\n\n**Age:** 29 days (source: git)\n**Tag:** FIXME\n**Rot score:** 25/100\n\nResolve, link a ticket, or remove this comment."
+      }
+    },
+    {
+      "schema_version": "1.0",
+      "id": "d3ce7fcb1694",
+      "detector": "todo-graveyard",
+      "subject": "requirements.txt:13",
+      "title": "# FIXME: pin exact versions for reproducibility (2026-11-25)",
+      "detail": "# FIXME: pin exact versions for reproducibility (2026-11-25)",
+      "rot_score": 25,
+      "severity": "aging",
+      "evidence": {
+        "tag": "FIXME",
+        "age_days": 29,
+        "age_source": "git",
+        "has_ticket": false
+      },
+      "proposal": {
+        "kind": "issue",
+        "summary": "Stale FIXME at requirements.txt:13",
+        "body": "**Comment:** `# FIXME: pin exact versions for reproducibility (2026-11-25)`\n\n**Age:** 29 days (source: git)\n**Tag:** FIXME\n**Rot score:** 25/100\n\nResolve, link a ticket, or remove this comment."
+      }
+    },
+    {
+      "schema_version": "1.0",
+      "id": "da28f7485a23",
+      "detector": "todo-graveyard",
+      "subject": "app.py:47",
+      "title": "# XXX: main() not implemented yet",
+      "detail": "# XXX: main() not implemented yet",
+      "rot_score": 23,
+      "severity": "fresh",
+      "evidence": {
+        "tag": "XXX",
+        "age_days": 60,
+        "age_source": "git",
+        "has_ticket": false
+      },
+      "proposal": {
+        "kind": "issue",
+        "summary": "Stale XXX at app.py:47",
+        "body": "**Comment:** `# XXX: main() not implemented yet`\n\n**Age:** 60 days (source: git)\n**Tag:** XXX\n**Rot score:** 23/100\n\nResolve, link a ticket, or remove this comment."
+      }
+    },
+    {
+      "schema_version": "1.0",
+      "id": "033cb91953c4",
+      "detector": "todo-graveyard",
+      "subject": "pyproject.toml:24",
+      "title": "# TODO: add pre-commit hooks config (2026-10-28)",
+      "detail": "# TODO: add pre-commit hooks config (2026-10-28)",
+      "rot_score": 13,
+      "severity": "fresh",
+      "evidence": {
+        "tag": "TODO",
+        "age_days": 60,
+        "age_source": "git",
+        "has_ticket": false
+      },
+      "proposal": {
+        "kind": "issue",
+        "summary": "Stale TODO at pyproject.toml:24",
+        "body": "**Comment:** `# TODO: add pre-commit hooks config (2026-10-28)`\n\n**Age:** 60 days (source: git)\n**Tag:** TODO\n**Rot score:** 13/100\n\nResolve, link a ticket, or remove this comment."
+      }
+    },
+    {
+      "schema_version": "1.0",
+      "id": "03984ac38823",
+      "detector": "todo-graveyard",
+      "subject": "app.py:40",
+      "title": "# TODO: load key from environment instead of hardcoding",
+      "detail": "# TODO: load key from environment instead of hardcoding",
+      "rot_score": 13,
+      "severity": "fresh",
+      "evidence": {
+        "tag": "TODO",
+        "age_days": 60,
+        "age_source": "git",
+        "has_ticket": false
+      },
+      "proposal": {
+        "kind": "issue",
+        "summary": "Stale TODO at app.py:40",
+        "body": "**Comment:** `# TODO: load key from environment instead of hardcoding`\n\n**Age:** 60 days (source: git)\n**Tag:** TODO\n**Rot score:** 13/100\n\nResolve, link a ticket, or remove this comment."
+      }
+    },
+    {
+      "schema_version": "1.0",
+      "id": "1ce45301f27c",
+      "detector": "todo-graveyard",
+      "subject": "pyproject.toml:5",
+      "title": "# TODO: add proper classifiers and metadata before publishing (2026-11-10)",
+      "detail": "# TODO: add proper classifiers and metadata before publishing (2026-11-10)",
+      "rot_score": 13,
+      "severity": "fresh",
+      "evidence": {
+        "tag": "TODO",
+        "age_days": 60,
+        "age_source": "git",
+        "has_ticket": false
+      },
+      "proposal": {
+        "kind": "issue",
+        "summary": "Stale TODO at pyproject.toml:5",
+        "body": "**Comment:** `# TODO: add proper classifiers and metadata before publishing (2026-11-10)`\n\n**Age:** 60 days (source: git)\n**Tag:** TODO\n**Rot score:** 13/100\n\nResolve, link a ticket, or remove this comment."
+      }
+    },
+    {
+      "schema_version": "1.0",
+      "id": "3676e605969c",
+      "detector": "todo-graveyard",
+      "subject": "app.py:13",
+      "title": "# TODO: validate config schema before returning",
+      "detail": "# TODO: validate config schema before returning",
+      "rot_score": 13,
+      "severity": "fresh",
+      "evidence": {
+        "tag": "TODO",
+        "age_days": 60,
+        "age_source": "git",
+        "has_ticket": false
+      },
+      "proposal": {
+        "kind": "issue",
+        "summary": "Stale TODO at app.py:13",
+        "body": "**Comment:** `# TODO: validate config schema before returning`\n\n**Age:** 60 days (source: git)\n**Tag:** TODO\n**Rot score:** 13/100\n\nResolve, link a ticket, or remove this comment."
+      }
+    },
+    {
+      "schema_version": "1.0",
+      "id": "4b1fdda894e3",
+      "detector": "todo-graveyard",
+      "subject": "app.py:3",
+      "title": "# TODO: add proper logging configuration",
+      "detail": "# TODO: add proper logging configuration",
+      "rot_score": 13,
+      "severity": "fresh",
+      "evidence": {
+        "tag": "TODO",
+        "age_days": 60,
+        "age_source": "git",
+        "has_ticket": false
+      },
+      "proposal": {
+        "kind": "issue",
+        "summary": "Stale TODO at app.py:3",
+        "body": "**Comment:** `# TODO: add proper logging configuration`\n\n**Age:** 60 days (source: git)\n**Tag:** TODO\n**Rot score:** 13/100\n\nResolve, link a ticket, or remove this comment."
+      }
+    },
+    {
+      "schema_version": "1.0",
+      "id": "7b9d043b1b7f",
+      "detector": "todo-graveyard",
+      "subject": "app.py:31",
+      "title": "# TODO: add input validation here",
+      "detail": "# TODO: add input validation here",
+      "rot_score": 13,
+      "severity": "fresh",
+      "evidence": {
+        "tag": "TODO",
+        "age_days": 60,
+        "age_source": "git",
+        "has_ticket": false
+      },
+      "proposal": {
+        "kind": "issue",
+        "summary": "Stale TODO at app.py:31",
+        "body": "**Comment:** `# TODO: add input validation here`\n\n**Age:** 60 days (source: git)\n**Tag:** TODO\n**Rot score:** 13/100\n\nResolve, link a ticket, or remove this comment."
+      }
+    },
+    {
+      "schema_version": "1.0",
+      "id": "282b70a9506d",
+      "detector": "todo-graveyard",
+      "subject": "requirements.txt:8",
+      "title": "# TODO: upgrade Django for CVE patches (2026-11-20)",
+      "detail": "# TODO: upgrade Django for CVE patches (2026-11-20)",
+      "rot_score": 10,
+      "severity": "fresh",
+      "evidence": {
+        "tag": "TODO",
+        "age_days": 29,
+        "age_source": "git",
+        "has_ticket": false
+      },
+      "proposal": {
+        "kind": "issue",
+        "summary": "Stale TODO at requirements.txt:8",
+        "body": "**Comment:** `# TODO: upgrade Django for CVE patches (2026-11-20)`\n\n**Age:** 29 days (source: git)\n**Tag:** TODO\n**Rot score:** 10/100\n\nResolve, link a ticket, or remove this comment."
+      }
+    },
+    {
+      "schema_version": "1.0",
+      "id": "697f0a20dc57",
+      "detector": "todo-graveyard",
+      "subject": "requirements.txt:2",
+      "title": "# TODO: audit security issues before next release (2026-11-01)",
+      "detail": "# TODO: audit security issues before next release (2026-11-01)",
+      "rot_score": 10,
+      "severity": "fresh",
+      "evidence": {
+        "tag": "TODO",
+        "age_days": 29,
+        "age_source": "git",
+        "has_ticket": false
+      },
+      "proposal": {
+        "kind": "issue",
+        "summary": "Stale TODO at requirements.txt:2",
+        "body": "**Comment:** `# TODO: audit security issues before next release (2026-11-01)`\n\n**Age:** 29 days (source: git)\n**Tag:** TODO\n**Rot score:** 10/100\n\nResolve, link a ticket, or remove this comment."
+      }
+    },
+    {
+      "schema_version": "1.0",
+      "id": "8d65a57389a8",
+      "detector": "todo-graveyard",
+      "subject": "requirements.txt:16",
+      "title": "# TODO: evaluate alternatives to requests-toolbelt (2026-11-28)",
+      "detail": "# TODO: evaluate alternatives to requests-toolbelt (2026-11-28)",
+      "rot_score": 10,
+      "severity": "fresh",
+      "evidence": {
+        "tag": "TODO",
+        "age_days": 29,
+        "age_source": "git",
+        "has_ticket": false
+      },
+      "proposal": {
+        "kind": "issue",
+        "summary": "Stale TODO at requirements.txt:16",
+        "body": "**Comment:** `# TODO: evaluate alternatives to requests-toolbelt (2026-11-28)`\n\n**Age:** 29 days (source: git)\n**Tag:** TODO\n**Rot score:** 10/100\n\nResolve, link a ticket, or remove this comment."
+      }
+    }
+  ]
+}
