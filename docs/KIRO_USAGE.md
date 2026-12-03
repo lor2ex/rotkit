@@ -81,3 +81,22 @@ python -m rotkit scan example --format json --out reports/latest.json
 
 Approximately 25 tasks across three specs. With 300 credits total, budget ~10 credits/task. PBT and property discovery cost more; detector implementations cost less. Hooks ran zero-credit checks, saving ~2-3 credits per check cycle.
 
+## Security Gate
+
+Ran `/security-gate` checks: `python scripts/check.py security` and `check.py all`. Results: **secrets ✅ PASS**, **guard ✅ PASS** (LICENSE present, .kiro present, 2 app folders, .gitignore correct). Security tools installed and green: `check.py security` exits 0 (bandit: 0 issues, pip-audit: no known vulnerabilities; gitleaks not installed, optional). Violations found and resolved: (1) Rule 5 — output strings were not clamped to 500 chars: **fixed**, the HTML template now renders `sanitize(field, 500)` for subject/title/detail/proposal; (2) Rule 4/OSV — `fetch_osv()` remains a documented GET-only stub (OSV needs POST), tracked as spec-drift gap N2.2.
+
+
+## /spec-drift run — 2026-12-03
+
+**Command:** `/spec-drift` across rotkit-core, necropip, todo-graveyard.
+
+**Summary:** 3 gaps across 36 requirement IDs. todo-graveyard is 100% implemented and tested. Rotkit-core and necropip are complete except for three partially-met requirements.
+
+**Gaps found:**
+
+1. **R5.4 (rotkit-core)** — `--diff` flag exists in CLI but Finding model has no `new`/`unchanged` marker; `_compare_findings` is a no-op stub. Resolved IDs are computed but not reported. High impact: diff output is a core feature.
+2. **N2.2 (necropip)** — `fetch_osv` always returns 0 vulnerabilities because `RealHttp` only supports GET and OSV requires a POST. The limitation is documented in a code comment but the signal is permanently zeroed out. Medium impact: vulnerability scoring is silently inactive.
+3. **N3 (necropip)** — Monotonicity property test for scoring (required by task 4) is missing; signal weights are tested individually but no combined monotone property test exists. Low impact (correctness not in question, test coverage gap only).
+
+**All todo-graveyard tasks (1-7) updated to checked in tasks.md.**
+**rotkit-core task 10 (Checkpoint) updated to checked in tasks.md.**

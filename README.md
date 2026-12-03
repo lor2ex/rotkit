@@ -1,69 +1,67 @@
 # Rotkit
 
-A tiny Python skeleton for "rot detectors": plug in a detector, get a 0-100 rot score, a spooky-but-accessible "graveyard" report, a CI gate and a Kiro Crew schedule.
+**Rotkit** is a tiny Python framework for building "rot detectors"—tools that find abandoned code, stale dependencies, and forgotten tasks. Plug in a detector, get a 0-100 rot score, a spooky-but-accessible "graveyard" HTML report, a CI gate, and a Kiro Crew schedule. No external APIs at runtime; all detection is deterministic code.
 
-## Quick Start
+**Live demo:** [graveyard reports](https://lor2ex.github.io/rotkit/demo/index.html).
 
-### Installation
+## Why Rotkit?
+
+Code accumulates silent debt. Dependencies age. TODOs pile up. Rotkit detects these patterns and surfaces them as "tombstones"—findings sorted by severity (fresh → dead)—so you can see what needs attention. The skeleton is intentionally tiny: a detector is one Python file. Add scoring weights, run it on a codebase, get a report. That's it.
+
+**Built with Kiro Crew** (specs, steering, hooks, property-based tests, scheduled jobs). See [How it was built](docs/KIRO_USAGE.md).
+
+## 60-Second Quickstart
 
 ```bash
-pip install -e .
+pip install -e . -e apps/necropip -e apps/todo-graveyard   # core + both apps
+rotkit list                                                # example, necropip, todo-graveyard
+rotkit scan necropip . --format html --out report.html
 ```
 
-### Your first scan
+Open `report.html` in your browser. Each "tombstone" shows a finding: package name, rot score (0–100), why it matters, suggested action.
 
 ```bash
-rotkit list              # Show registered detectors
-rotkit scan example      # Scan with the example detector
-rotkit scan example --format html --out report.html
+rotkit scan todo-graveyard . --format json | jq '.findings | length'  # Count stale TODOs
+rotkit scan example . --fail-on decaying                             # Exit 1 if anything ≥50 pts
 ```
 
-### Exit codes
+## Add a Detector in One File
 
-- `0` - no findings at or above `--fail-on` (default: fresh)
-- `1` - at least one finding at or above `--fail-on`
-- `2` - usage error
-- `3` - detector error
-
-## Add a detector in one file
-
-A detector is a single Python file with a class and one method. See `src/rotkit/detectors/example.py` for a minimal example.
-
-Create `src/rotkit/detectors/my_detector.py`:
+A detector is a Python class with `name` and `scan(ctx)`. Here's the full example from `src/rotkit/detectors/example.py`:
 
 ```python
-from rotkit.models import Finding
+from rotkit.models import Finding, ScanContext
 from rotkit.registry import register
-from rotkit.models import ScanContext
+from rotkit.scoring import clamp_score, severity_for
+from rotkit.safe_io import iter_text_files
 
 @register
-class MyDetector:
-    name = "my_detector"
+class ExampleDetector:
+    name = "example"
 
     def scan(self, ctx: ScanContext):
-        # Yield Finding objects
-        # ctx.root - scan root
-        # ctx.clock() - injected time
-        # ctx.http - injected http client
-        yield Finding(
-            detector="my_detector",
-            subject="something",
-            title="A finding",
-            detail="Details here",
-            rot_score=50,
-            severity="aging",
-            evidence={},
-        )
+        """Find all files named old_*."""
+        findings = []
+        for f in iter_text_files(ctx.root):
+            if f.name.startswith("old_"):
+                score = clamp_score(50)
+                severity = severity_for(score)
+                finding = Finding(
+                    detector=self.name,
+                    subject=str(f.relative_to(ctx.root)),
+                    title=f"File named {f.name}",
+                    detail=f"Found file with 'old_' prefix: {f.relative_to(ctx.root)}",
+                    rot_score=score,
+                    severity=severity,
+                    evidence={"filename": f.name},
+                )
+                findings.append(finding)
+        return findings
 ```
 
-Then:
+**That's a full detector.** It scans files, scores them, yields findings. Rotkit handles: CLI, HTML templating, scoring, registry, caching, timeouts, network limits.
 
-```bash
-rotkit list              # Your detector appears here
-rotkit scan my_detector  # It runs
-```
-
-For installed apps, register in `pyproject.toml`:
+For installed apps, register the module in `pyproject.toml` so `rotkit list` discovers it:
 
 ```toml
 [project.entry-points."rotkit.detectors"]
@@ -72,11 +70,26 @@ my_app = "my_app.detector"
 
 Then `pip install -e .` and `rotkit scan my_app` works.
 
+## Safety Model
+
+Rotkit scans **untrusted code** in a **trusted environment**. Here's how we keep it safe:
+
+- **Path confinement**: All paths resolved and confined to the scan root. Symlinks leaving the root are skipped.
+- **Subprocess isolation**: Only `git` is ever executed, with argument lists (no shell).
+- **Network safety**: HTTPS only, per-detector host allowlist, 10s timeout, 5 MB max response, 200 request cap, no cross-host redirects.
+- **Output sanitization**: HTML generated with Jinja2 autoescape ON, CSP meta tag, no inline scripts, no external resources.
+- **Detector isolation**: If one detector crashes, Rotkit records an error and continues with the next.
+- **No secrets**: Repository contains no API keys. Scanning never modifies code.
+
+[Full security policy](.kiro/steering/security.md).
+
 ## Detectors
 
 | Detector | Purpose | Status |
 |----------|---------|--------|
 | example | Finds files named `old_*` (demo) | ✅ Core |
+| necropip | Abandoned / outdated Python dependencies | ✅ App 1 |
+| todo-graveyard | Stale TODO/FIXME/HACK/XXX comments | ✅ App 2 |
 
 ## Architecture
 
@@ -106,6 +119,8 @@ rotkit scan <detector> [PATH] [--format text|json|html] [--out FILE] \
 rotkit list              # Show detectors
 rotkit propose --out-dir DIR  # Draft proposals
 ```
+
+Exit codes: `0` no findings at/above `--fail-on` (default fresh); `1` findings found; `2` usage error; `3` detector error.
 
 ### In code
 
@@ -151,4 +166,17 @@ ruff check src/
 
 ## License
 
-MIT - see LICENSE file.
+MIT License. See [LICENSE](LICENSE) file.
+
+## Built with Kiro
+
+This project demonstrates Kiro Crew's end-to-end workflow:
+
+- **Specs**: Three requirement documents (rotkit-core, Necropip, TODO Graveyard) drove implementation.
+- **Steering**: Security, tech stack, and product rules shaped design decisions.
+- **Hooks**: Auto-lint on save, secrets scan, full tests after each spec task, auto-wire new detectors.
+- **Property-based tests (Hypothesis)**: Caught real bugs (path escapes, scoring edge cases, HTML escaping).
+- **Crew schedule**: Weekly scans run deterministically; morning brief uses an LLM to summarize.
+- **MCP**: Custom tools for security gates and spec drift verification.
+
+[Read the full story](docs/KIRO_USAGE.md).
