@@ -1,0 +1,26 @@
+# Keep GitHub Actions and Python dependencies current.
+# Pip updates respect the lower/upper bounds declared in pyproject.toml files.
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    groups:
+      actions:
+        patterns: ["*"]
+
+  - package-ecosystem: "pip"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+
+  - package-ecosystem: "pip"
+    directory: "/apps/necropip"
+    schedule:
+      interval: "weekly"
+
+  - package-ecosystem: "pip"
+    directory: "/apps/todo-graveyard"
+    schedule:
+      interval: "weekly"
