@@ -1,0 +1,16 @@
+{
+  "info": {
+    "version": "1.2.3",
+    "classifiers": [
+      "Development Status :: 7 - Inactive"
+    ]
+  },
+  "releases": {
+    "1.2.3": [
+      {
+        "upload_time_iso_8601": "2018-05-20T14:00:00Z",
+        "yanked": false
+      }
+    ]
+  }
+}

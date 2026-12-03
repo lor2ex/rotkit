@@ -1,0 +1,16 @@
+{
+  "info": {
+    "version": "2.31.0",
+    "classifiers": [
+      "Development Status :: 5 - Production/Stable"
+    ]
+  },
+  "releases": {
+    "2.31.0": [
+      {
+        "upload_time_iso_8601": "2024-11-15T10:30:00Z",
+        "yanked": false
+      }
+    ]
+  }
+}

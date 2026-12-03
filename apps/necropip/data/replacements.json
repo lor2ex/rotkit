@@ -1,0 +1,60 @@
+{
+  "replacements": {
+    "pycrypto": {
+      "replacement": "pycryptodome",
+      "kind": "abandoned",
+      "note": "PyCrypto is no longer maintained. Use PyCryptodome.",
+      "source_url": "https://pypi.org/project/pycrypto/",
+      "verified": true
+    },
+    "nose": {
+      "replacement": "pytest",
+      "kind": "abandoned",
+      "note": "Nose is in maintenance mode only. Use pytest.",
+      "source_url": "https://github.com/nose-devs/nose",
+      "verified": true
+    },
+    "mock": {
+      "replacement": "unittest.mock",
+      "kind": "stdlib",
+      "note": "unittest.mock is part of the standard library since Python 3.3.",
+      "source_url": "https://docs.python.org/3/library/unittest.mock.html",
+      "verified": true
+    },
+    "enum34": {
+      "replacement": "enum",
+      "kind": "stdlib",
+      "note": "enum module is in the standard library since Python 3.4.",
+      "source_url": "https://docs.python.org/3/library/enum.html",
+      "verified": true
+    },
+    "futures": {
+      "replacement": "concurrent.futures",
+      "kind": "stdlib",
+      "note": "concurrent.futures is in the standard library since Python 3.2.",
+      "source_url": "https://docs.python.org/3/library/concurrent.futures.html",
+      "verified": true
+    },
+    "unittest2": {
+      "replacement": "unittest",
+      "kind": "stdlib",
+      "note": "unittest2 backport is not needed; use unittest from stdlib.",
+      "source_url": "https://docs.python.org/3/library/unittest.html",
+      "verified": true
+    },
+    "pep8": {
+      "replacement": "pycodestyle",
+      "kind": "renamed",
+      "note": "pep8 package was renamed to pycodestyle.",
+      "source_url": "https://pypi.org/project/pycodestyle/",
+      "verified": true
+    },
+    "distribute": {
+      "replacement": "setuptools",
+      "kind": "abandoned",
+      "note": "distribute was merged back into setuptools.",
+      "source_url": "https://pypi.org/project/setuptools/",
+      "verified": true
+    }
+  }
+}

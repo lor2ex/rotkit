@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "necropip"
+version = "0.1.0"
+description = "Scanner for abandoned, vulnerable, and outdated Python dependencies"
+readme = "README.md"
+license = {text = "MIT"}
+authors = [{name = "Kiroween 2026"}]
+requires-python = ">=3.11"
+dependencies = [
+  "rotkit @ file://../..",
+  "packaging>=23.0,<25.0",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=7.4.0,<8.0.0",
+  "hypothesis>=6.80.0,<7.0.0",
+]
+
+[project.entry-points."rotkit.detectors"]
+necropip = "necropip.detector"
+
+[project.scripts]
+necropip = "necropip.cli:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages]
+find = {}
