@@ -36,6 +36,11 @@ class TestConfine:
         result = confine(tmp_path, "..")
         assert result is None
 
+    def test_confine_null_byte_returns_none(self, tmp_path: Path) -> None:
+        """Embedded NUL bytes are rejected, never raised (POSIX ValueError)."""
+        assert confine(tmp_path, "bad\x00name.txt") is None
+        assert confine(tmp_path, "..\x00/../etc/passwd") is None
+
     def test_confine_nested_path(self, tmp_path: Path) -> None:
         """Nested relative path is confined."""
         result = confine(tmp_path, "dir/subdir/file.txt")

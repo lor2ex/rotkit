@@ -27,7 +27,8 @@ def confine(root: Path, candidate: str | Path) -> Path | None:
         candidate: Relative or absolute path.
 
     Returns:
-        Resolved absolute Path or None if outside root.
+        Resolved absolute Path or None if outside root or if the candidate is
+        not a valid path (e.g. it embeds a NUL byte).
     """
     root = root.resolve()
     try:
@@ -59,7 +60,9 @@ def confine(root: Path, candidate: str | Path) -> Path | None:
             p = p.parent
 
         return resolved
-    except (OSError, RuntimeError):
+    except (OSError, RuntimeError, ValueError):
+        # POSIX raises ValueError for paths with embedded NUL bytes while
+        # Windows raises OSError; either way the path is not usable.
         return None
 
 
