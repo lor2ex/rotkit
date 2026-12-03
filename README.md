@@ -133,7 +133,7 @@ from rotkit.registry import discover, get
 from rotkit.safe_io import RealHttp
 
 discover()  # load detectors from the package and entry points
-detector = get("example")
+detector = get("example")()  # the registry stores classes; instantiate one
 ctx = ScanContext(
     root=Path("."),
     clock=lambda: datetime.now(UTC),
