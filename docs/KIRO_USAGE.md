@@ -29,18 +29,17 @@ Track real usage of Kiro Crew features in Rotkit development.
 
 ## Hooks
 
-### Zero-credit hooks (PostFileSave, PostTaskExec)
-- `lint-on-save`: ruff on every .py file. Caught style issues live.
-- `quick-secret-scan-on-save`: regex scan for tokens. .kiro/ is public, so hooks scan specs and steering too.
-- `tests-after-task`: Full gate (pytest, lint, bandit, pip-audit) after each spec task. Showed regressions immediately.
+Hook definitions ship in `.kiro/hooks/quality-hooks.json` (IDE-style triggers):
+- `lint-on-save` (PostFileSave): ruff on every saved Python file.
+- `quick-secret-scan-on-save` (PostFileSave): regex token scan; `.kiro/` is public, so specs and steering are covered too.
+- `tests-after-task` (PostTaskExec): full gate after a spec task.
+- `wire-new-detector` (PostFileCreate): verifies `@register`, adds a minimal test, updates the README table.
 
-### Auto-wiring hook (PostFileCreate)
-- `wire-new-detector`: When a new detector file appears, verifies @register decorator, adds minimal test, updates README table.
-- Demonstrated the skeleton idea ("add detector in one file") in Crew agent workflow.
+**What actually ran:** the Crew runtime does not execute project hooks, so these four did not fire during Crew tasks. The equivalent checks were run explicitly through `python scripts/check.py all` (and the agent's own commands). The `wire-new-detector` agent hook was not exercised; the two apps were registered via `pyproject.toml` entry points instead.
 
 ## MCP / Powers
 
-(To be filled in if any MCP tools were used during development.)
+MCP was not used. `.kiro/settings/mcp.json` ships Context7 disabled; `/security-gate`, `/spec-drift`, `/usage-log` and `/demo-prep` are steering commands, not MCP tools.
 
 ## Property-Based Tests
 
@@ -54,11 +53,13 @@ Properties implemented:
 - **P7** (HTML escaping): Arbitrary text in subject/title/detail → no raw `<script` or unescaped `<`.
 - **P8** (path confinement): Arbitrary relative/absolute strings + `..` → result stays inside root or None.
 
-Bugs found: (none yet; PBT mainly enforced design contracts).
+Bugs found (both fixed, with regression tests):
+- **P7** — `sanitize()` kept the C0 control characters `\x0b` and `\x0c` because `string.printable` includes them; the property test failed, the character set was tightened.
+- **P8** — `confine()` let a POSIX `ValueError: embedded null byte` escape for paths containing NUL bytes (Windows raised `OSError`, so local runs masked it; the CI property test found it). Fixed by rejecting NUL candidates explicitly, `ValueError` kept as a backstop.
 
 ## Crew Schedule
 
-**Weekly scan** (non-interactive, no model):
+The schedule is described in `crew/README.md` (two jobs). **Weekly scan** (non-interactive, no model):
 ```
 python -m rotkit scan example --format json --out reports/latest.json
 ```
@@ -72,14 +73,14 @@ python -m rotkit scan example --format json --out reports/latest.json
 
 | Task | Best place | Why |
 |------|-----------|-----|
-| Edit detector code | IDE | Real-time feedback (ruff on save), live tests via hook |
+| Edit detector code | IDE | Fast loop: run `scripts/check.py lint` or the full gate yourself |
 | Run single scan | CLI | Fast, no overhead |
 | Check weekly trend | Crew schedule | Automated, persistent history |
 | Draft next steps | Crew morning brief | Model-assisted, context from Crew job history |
 
 ## Credits
 
-Approximately 25 tasks across three specs. With 300 credits total, budget ~10 credits/task. PBT and property discovery cost more; detector implementations cost less. Hooks ran zero-credit checks, saving ~2-3 credits per check cycle.
+Approximately 25 tasks across three specs. With 300 credits total, budget ~10 credits/task. PBT and property discovery cost more; detector implementations cost less. Hook definitions target zero-credit checks; in the Crew runtime the same checks were run explicitly.
 
 ## Security Gate
 

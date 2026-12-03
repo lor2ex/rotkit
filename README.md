@@ -120,21 +120,23 @@ rotkit list              # Show detectors
 rotkit propose --out-dir DIR  # Draft proposals
 ```
 
-Exit codes: `0` no findings at/above `--fail-on` (default fresh); `1` findings found; `2` usage error; `3` detector error.
+Exit codes: `0` no findings at/above the threshold; `1` at least one finding at/above it; `2` usage error; `3` detector error. The threshold defaults to `fresh` (0 points), so **any** finding exits 1 — pass `--fail-on decaying` (or `dead`) to relax the CI gate.
 
 ### In code
 
 ```python
-from rotkit.models import Finding, ScanContext
-from rotkit.registry import get
-from rotkit.safe_io import RealHttp
-from datetime import datetime
+from datetime import UTC, datetime
 from pathlib import Path
 
+from rotkit.models import ScanContext
+from rotkit.registry import discover, get
+from rotkit.safe_io import RealHttp
+
+discover()  # load detectors from the package and entry points
 detector = get("example")
 ctx = ScanContext(
     root=Path("."),
-    clock=lambda: datetime.now(datetime.UTC),
+    clock=lambda: datetime.now(UTC),
     http=RealHttp(allowlist=["example.com"]),
     options={},
 )
@@ -155,6 +157,13 @@ Rotkit generates three report formats:
 
 All reports are deterministic (byte-identical for the same findings and clock).
 
+## Known limitations
+
+- `rotkit scan --diff` parses the previous report but does not yet mark findings as new/unchanged (needs a model change; tracked as spec-drift R5.4).
+- `rotkit propose` is a stub.
+- Necropip's OSV check returns 0 vulnerabilities: the OSV API needs POST and `RealHttp` is GET-only (tracked as spec-drift N2.2).
+- Necropip's Streamlit UI (stretch task) is not implemented.
+
 ## Development
 
 ```bash
@@ -170,13 +179,12 @@ MIT License. See [LICENSE](LICENSE) file.
 
 ## Built with Kiro
 
-This project demonstrates Kiro Crew's end-to-end workflow:
+- **Specs**: three EARS requirement documents (rotkit-core, Necropip, TODO Graveyard) drove implementation task by task; every task maps to requirement IDs.
+- **Steering**: five always-on files (product, tech, structure, security, testing) plus four manual commands: `/security-gate`, `/spec-drift`, `/usage-log`, `/demo-prep`.
+- **Crew**: the specs were executed by a Kiro Crew agent (see `docs/KIRO_USAGE.md`); `crew/README.md` describes the weekly scan job and the morning brief.
+- **Hooks**: four hook definitions ship in `.kiro/hooks/quality-hooks.json` (IDE-style: lint on save, secret scan, full gate after each task, auto-wire a new detector). The Crew runtime did not execute project hooks, so the same checks were run explicitly with `python scripts/check.py all`.
+- **Property-based tests (Hypothesis)**: found two real bugs — HTML output kept the C0 control characters `\x0b`/`\x0c` (property P7), and `confine()` let a POSIX `ValueError` escape on paths with embedded NUL bytes (property P8, caught by CI).
 
-- **Specs**: Three requirement documents (rotkit-core, Necropip, TODO Graveyard) drove implementation.
-- **Steering**: Security, tech stack, and product rules shaped design decisions.
-- **Hooks**: Auto-lint on save, secrets scan, full tests after each spec task, auto-wire new detectors.
-- **Property-based tests (Hypothesis)**: Caught real bugs (path escapes, scoring edge cases, HTML escaping).
-- **Crew schedule**: Weekly scans run deterministically; morning brief uses an LLM to summarize.
-- **MCP**: Custom tools for security gates and spec drift verification.
+MCP was not used: Context7 is disabled in `.kiro/settings/mcp.json`, and `/security-gate` / `/spec-drift` are steering commands, not MCP tools.
 
 [Read the full story](docs/KIRO_USAGE.md).
