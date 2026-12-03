@@ -49,7 +49,7 @@
 - [ ] Видео <3 мин, публичное, без чужой музыки
 - [ ] Текст описания + разбор использования Kiro (возьмите из `docs/KIRO_USAGE.md`): IDE/CLI/Crew, хуки, спеки, steering, MCP (если включали), PBT (какой баг нашёл), Crew
 - [ ] Бонусы: блог-пост, пост с хэштегом, Best Demo (автоматически), Ghost of Kiroween Past если регистрировались в 2025
-- [ ] Чистый клон: `pip install -e . -e apps/necropip -e apps/todo-graveyard`, `python scripts/check.py all`
+- [ ] Чистый клон: `pip install -e ".[dev]" -e apps/necropip -e apps/todo-graveyard`, `python scripts/check.py all`
 - [ ] Отправлено заранее, статус Submitted
 
 ## 7. Скелет разбора «как использовался Kiro» (для формы)
