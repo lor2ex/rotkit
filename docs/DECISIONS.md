@@ -46,3 +46,6 @@
 **Decision**: bandit scans only source trees (`src/`, `apps/*/src/`); audited sites that remain carry explicit markers.
 - **Why**: asserts in tests (B101) are the pytest idiom and produced 54 of 58 findings because bandit excludes do not match nested test directories on Windows. `run_git` is the only `subprocess` user (validated argv, no shell) and the two `try/except/pass` blocks in necropip were rewritten as narrow `except …: return …` so failures degrade visibly instead of silently.
 
+**Decision**: App pyprojects mirror the root packaging rules (SPDX `license`, `setuptools>=77`, tested-version pins, explicit `packages.find where = ["src"]`); the todo-graveyard blame parser reuses `author-time` per commit hash.
+- **Why**: the apps were generated after the root cleanup and had drifted (stale `pytest<8` pins, `license = {text}`, `rotkit @ file://../..` with a relative path, bare `find = {}`). Porcelain blame emits the metadata block once per group, so multi-line groups showed every TODO as `mtime` even with git history present; the parser now remembers the timestamp per commit hash.
+

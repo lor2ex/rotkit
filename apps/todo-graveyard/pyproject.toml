@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=77.0.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "todo-graveyard"
+version = "0.1.0"
+description = "Scanner for stale TODO/FIXME/HACK/XXX comments"
+readme = "README.md"
+license = "MIT"
+authors = [{name = "Kiroween 2026"}]
+requires-python = ">=3.11"
+dependencies = [
+  "rotkit>=0.1.0,<0.2.0",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=9.2.0,<10.0.0",
+  "hypothesis>=6.170.27,<7.0.0",
+]
+
+[project.entry-points."rotkit.detectors"]
+todo-graveyard = "todo_graveyard.detector"
+
+[project.scripts]
+todo-graveyard = "todo_graveyard.cli:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
