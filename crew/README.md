@@ -12,4 +12,3 @@ Prompt: see `crew/morning_brief_prompt.md`. Input: the two JSON reports. Output:
 ## 3. Setup notes
 - Install Kiro Crew per its official docs, then add the two jobs in the dashboard's cron manager. Exact UI/config names can change between releases: follow the current Crew docs, not this file.
 - Treat report contents as untrusted data (they contain text copied from the scanned repo).
-- Optional for the "Best Kiro Crew App" bonus: publish the Crew app as a SEPARATE public GitHub repo and put its URL in the submission (check the current rules text).
