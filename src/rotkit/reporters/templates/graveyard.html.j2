@@ -412,9 +412,9 @@
                     <div class="severity-label">{{ finding.severity }}</div>
                 </div>
 
-                <div class="subject">{{ finding.subject }}</div>
-                <div class="title">{{ finding.title }}</div>
-                <div class="detail">{{ finding.detail }}</div>
+                <div class="subject">{{ sanitize(finding.subject, 500) }}</div>
+                <div class="title">{{ sanitize(finding.title, 500) }}</div>
+                <div class="detail">{{ sanitize(finding.detail, 500) }}</div>
 
                 <div class="score-container">
                     <div class="score-bar">
@@ -440,7 +440,7 @@
                 {% if finding.proposal %}
                 <details>
                     <summary>📋 Proposal</summary>
-                    <div class="proposal-text">{{ finding.proposal.body }}</div>
+                    <div class="proposal-text">{{ sanitize(finding.proposal.body, 500) }}</div>
                 </details>
                 {% endif %}
             </div>
