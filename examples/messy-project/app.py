@@ -1,8 +1,6 @@
 """Main application entry point."""
 
 # TODO: add proper logging configuration
-import os
-import sys
 
 # FIXME: this global state is a problem in multi-threaded use
 _config = {}
