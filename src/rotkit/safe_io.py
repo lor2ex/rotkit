@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json as json_module
+import os
 import subprocess  # nosec B404
 from collections.abc import Iterable
 from pathlib import Path
@@ -31,6 +32,12 @@ def confine(root: Path, candidate: str | Path) -> Path | None:
         not a valid path (e.g. it embeds a NUL byte).
     """
     root = root.resolve()
+
+    # Reject embedded NUL bytes explicitly: POSIX realpath() raises ValueError
+    # while Windows may accept them silently, so normalise the behaviour here.
+    if "\x00" in os.fspath(candidate):
+        return None
+
     try:
         if isinstance(candidate, str):
             candidate = Path(candidate)

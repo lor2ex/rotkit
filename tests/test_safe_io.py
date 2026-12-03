@@ -37,7 +37,7 @@ class TestConfine:
         assert result is None
 
     def test_confine_null_byte_returns_none(self, tmp_path: Path) -> None:
-        """Embedded NUL bytes are rejected, never raised (POSIX ValueError)."""
+        """Embedded NUL bytes are rejected on every platform, never returned."""
         assert confine(tmp_path, "bad\x00name.txt") is None
         assert confine(tmp_path, "..\x00/../etc/passwd") is None
 
