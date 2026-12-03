@@ -26,7 +26,7 @@ Run in order. After each task the hooks run `python scripts/check.py all`. If a 
   - Implement `scan`, `list`, `propose`, exit codes, `--now`, `--diff`; end-to-end test with the example detector.
   - _Requirements: 5.1, 5.2, 5.3, 5.4, 6.1, 6.2, 6.3, 8.1_
 - [x] 9. Docs for the skeleton
-  - README section "Add a detector in one file" with the `_example.py` as the walkthrough; table of detectors; architecture diagram in text.
+  - README section "Add a detector in one file" with `example.py` as the walkthrough; table of detectors; architecture diagram in text.
   - _Requirements: 9.1_
-- [ ] 10. Checkpoint
+- [x] 10. Checkpoint
   - Run `/security-gate` and `/spec-drift`; fix gaps; run `/usage-log`.
