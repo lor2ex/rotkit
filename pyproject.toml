@@ -1,0 +1,55 @@
+[build-system]
+requires = ["setuptools>=77.0.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rotkit"
+version = "0.1.0"
+description = "Skeleton for rot detectors: plug in a detector, get a 0-100 rot score, a graveyard report, a CI gate and a Kiro Crew schedule"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{name = "Kiroween 2026"}]
+requires-python = ">=3.11"
+dependencies = [
+  "httpx>=0.25.0,<0.30.0",
+  "packaging>=23.0,<25.0",
+  "jinja2>=3.1.0,<4.0.0",
+  "rich>=13.0.0,<14.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=9.2.0,<10.0.0",
+  "hypothesis>=6.170.27,<7.0.0",
+  "ruff>=0.17.6,<0.18.0",
+  "bandit>=1.9.4,<2.0.0",
+  "pip-audit>=2.10.1,<3.0.0",
+]
+stretch = [
+  "streamlit>=1.28.0,<2.0.0",
+]
+
+[project.scripts]
+rotkit = "rotkit.cli:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--strict-markers"
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+ignore = ["E501"]  # Line too long (handled via formatter)
+
+[tool.bandit]
+exclude_dirs = ["tests", ".venv"]

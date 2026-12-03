@@ -1,0 +1,32 @@
+# Tasks: Rotkit core
+Run in order. After each task the hooks run `python scripts/check.py all`. If a task fails 3 times, write the reason to `BLOCKERS.md` and continue with the next independent task.
+
+- [x] 1. Scaffold repository
+  - Create `pyproject.toml` (package `rotkit`, src layout, Python >=3.11, deps with lower+upper bounds, `rotkit` console script), `.gitignore` (must NOT ignore `.kiro`), MIT `LICENSE`, `SECURITY.md`, `README.md` stub, `docs/KIRO_USAGE.md`, `docs/DECISIONS.md`, `.github/workflows/ci.yml` running `python scripts/check.py all`.
+  - _Requirements: 9.1_
+- [x] 2. Models
+  - Implement `models.py` per design; tests for id stability and field validation.
+  - _Requirements: 1.1, 1.2, 1.3_
+- [x] 3. Scoring
+  - Implement `scoring.py`; property tests P1, P2, P3.
+  - _Requirements: 3.1, 3.2, 3.3, 3.4, 1.3_
+- [x] 4. Safe IO
+  - Implement `confine`, `iter_text_files`, `run_git`, `RealHttp`, `FakeHttp`; property test P8; tests for allowlist, size limit, redirect refusal using fakes.
+  - _Requirements: 7.1, 7.2, 7.3, 7.4_
+- [x] 5. Registry and detector contract
+  - Implement `registry.py`; add `detectors/_example.py` (a trivial detector that flags files named `old_*`); test auto-discovery (adding a file adds a detector), entry-point discovery (use a fake entry point via monkeypatch) and error isolation.
+  - _Requirements: 2.1, 2.2, 2.3, 2.4_
+- [x] 6. Text and JSON reporters
+  - Implement sanitize, text and JSON reporters; property tests P4, P5, P6.
+  - _Requirements: 4.1, 4.2, 4.5, 4.6_
+- [x] 7. HTML reporter
+  - Implement template and reporter per design; property test P7; test that output has the CSP meta tag and no `src=`/`href=` to external URLs.
+  - _Requirements: 4.3, 4.4, 4.5, 4.6_
+- [x] 8. CLI
+  - Implement `scan`, `list`, `propose`, exit codes, `--now`, `--diff`; end-to-end test with the example detector.
+  - _Requirements: 5.1, 5.2, 5.3, 5.4, 6.1, 6.2, 6.3, 8.1_
+- [x] 9. Docs for the skeleton
+  - README section "Add a detector in one file" with the `_example.py` as the walkthrough; table of detectors; architecture diagram in text.
+  - _Requirements: 9.1_
+- [ ] 10. Checkpoint
+  - Run `/security-gate` and `/spec-drift`; fix gaps; run `/usage-log`.
