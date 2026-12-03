@@ -124,7 +124,14 @@ def run_git(args: list[str], cwd: Path) -> str:
 
     # argv is validated above (must start with "git"), no shell, fixed timeout.
     result = subprocess.run(  # nosec B603
-        args, cwd=cwd, capture_output=True, text=True, check=False, timeout=30
+        args,
+        cwd=cwd,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        check=False,
+        timeout=30,
     )
     if result.returncode != 0:
         raise subprocess.CalledProcessError(result.returncode, args, result.stdout, result.stderr)

@@ -137,6 +137,26 @@ def test_line_ages_same_group_all_lines(tmp_path):
         assert 180 <= days <= 184
 
 
+@requires_git
+def test_line_ages_non_ascii_utf8_file(tmp_path):
+    """Non-ASCII UTF-8 content does not break blame decoding (regression)."""
+    _init_git_repo(tmp_path)
+    _commit_file(
+        tmp_path,
+        "code.py",
+        "# TODO: проверить — «кавычки», тире и … многоточие\npass\n",
+        "2024-01-01T00:00:00+00:00",
+    )
+
+    now = datetime(2024, 7, 1, tzinfo=UTC)
+    result = line_ages(tmp_path, "code.py", [1], now)
+
+    assert 1 in result
+    days, source = result[1]
+    assert source == AGE_SOURCE_GIT, "blame output must decode independently of the locale"
+    assert 180 <= days <= 184
+
+
 def test_line_ages_mtime_fallback(tmp_path):
     """Falls back to mtime when git is unavailable or file is untracked."""
     code = tmp_path / "code.py"

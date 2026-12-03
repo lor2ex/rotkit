@@ -115,11 +115,13 @@ def line_ages(
             cwd=root,
             capture_output=True,
             text=True,
+            encoding="utf-8",
+            errors="replace",
             check=False,
             timeout=30,
         )
         if proc.returncode == 0:
-            git_timestamps = _parse_porcelain(proc.stdout, line_set)
+            git_timestamps = _parse_porcelain(proc.stdout or "", line_set)
     except (OSError, subprocess.TimeoutExpired):
         pass
 
